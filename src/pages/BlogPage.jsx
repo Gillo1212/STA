@@ -1,252 +1,191 @@
 // client/src/pages/BlogPage.jsx
-import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useState, useEffect, useMemo } from 'react';
+import { useParams, useLocation, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FaSearch, FaTimes } from 'react-icons/fa';
 import PostCard from '../components/blog/PostCard';
-import { FaSearch, FaSpinner } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
+import Newsletter from '../components/ui/Newsletter';
+import { stagger } from '../utils/motion';
+import { posts as allPosts, categories } from '../data/sampleData';
+
+const PAGE_SIZE = 6;
 
 const BlogPage = () => {
+  const { slug } = useParams();
+  const { pathname } = useLocation();
+  const isTag = pathname.startsWith('/tag/');
+  const isCategory = pathname.startsWith('/category/');
+
   const [loading, setLoading] = useState(true);
-  const [posts, setPosts] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  
-  // For demo purposes
-  const samplePosts = [
-    // (Using same sample posts from HomePage)
-    /* Reuse sampleRecentPosts data from HomePage */
-  ];
-  
-  const sampleCategories = [
-    // (Using same sample categories from HomePage)
-    /* Reuse sampleCategories data from HomePage */
-  ];
-  
+  const [page, setPage] = useState(1);
+
+  // Synchronise le filtre avec l'URL (/category/:slug)
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        
-        // In a real implementation, you would use the API to fetch posts with filters
-        // const response = await axios.get(`/api/posts?page=${currentPage}&limit=9&category=${selectedCategory}&search=${searchTerm}`);
-        // setPosts(response.data.posts);
-        // setTotalPages(response.data.totalPages);
-        
-        // For demo purposes, using samplePosts
-        setPosts(sampleRecentPosts);
-        setTotalPages(3);
-        
-        // Fetch categories if not already loaded
-        if (categories.length === 0) {
-          // const categoriesResponse = await axios.get('/api/categories');
-          // setCategories(categoriesResponse.data);
-          setCategories(sampleCategories);
-        }
-      } catch (error) {
-        console.error('Error fetching posts:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchData();
-  }, [currentPage, selectedCategory, searchTerm]);
-  
-  const handleSearch = (e) => {
-    e.preventDefault();
-    setCurrentPage(1); // Reset to first page when searching
-  };
-  
-  const handleCategoryChange = (categorySlug) => {
-    setSelectedCategory(categorySlug);
-    setCurrentPage(1); // Reset to first page when changing category
-  };
-  
+    setSelectedCategory(isCategory ? slug || '' : '');
+    setPage(1);
+  }, [slug, isCategory]);
+
+  useEffect(() => {
+    setLoading(true);
+    const t = setTimeout(() => setLoading(false), 450);
+    return () => clearTimeout(t);
+  }, [slug, query, selectedCategory, page]);
+
+  const filtered = useMemo(() => {
+    let list = [...allPosts];
+    if (isTag && slug) list = list.filter((p) => p.tags?.some((t) => t.toLowerCase() === slug.toLowerCase()));
+    if (selectedCategory) list = list.filter((p) => p.categories?.some((c) => c.slug === selectedCategory));
+    if (query) {
+      const q = query.toLowerCase();
+      list = list.filter((p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.excerpt.toLowerCase().includes(q) ||
+        p.tags?.some((t) => t.toLowerCase().includes(q))
+      );
+    }
+    return list;
+  }, [isTag, slug, selectedCategory, query]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pagePosts = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const handleSearch = (e) => { e.preventDefault(); setQuery(searchTerm); setPage(1); };
+  const resetFilters = () => { setSearchTerm(''); setQuery(''); setSelectedCategory(''); setPage(1); };
+
+  const heading = isTag ? `#${slug}` : isCategory ? (categories.find((c) => c.slug === slug)?.name || slug) : 'Le Blog';
+
   return (
     <>
-      {/* Blog Header */}
-      <section className="bg-primary text-white py-16">
-        <div className="container">
-          <div className="max-w-3xl mx-auto text-center">
-            <h1 className="mb-4">Blog SeneTech Adventures</h1>
-            <p className="text-lg mb-8">
-              Découvrez nos récits d'aventures, conseils de voyage et informations culturelles sur le Sénégal
-            </p>
-            <form onSubmit={handleSearch} className="flex max-w-md mx-auto">
-              <input
-                type="text"
-                placeholder="Rechercher un article..."
-                className="flex-grow px-4 py-3 rounded-l-full focus:outline-none text-dark"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-              <button 
-                type="submit" 
-                className="bg-secondary text-primary px-6 py-3 rounded-r-full hover:bg-secondary/90 transition-colors"
-              >
-                <FaSearch />
-              </button>
-            </form>
-          </div>
+      {/* Header */}
+      <section className="relative pt-32 pb-20 bg-gradient-sunset text-white overflow-hidden">
+        <div className="absolute inset-0 bg-noise opacity-40" />
+        <div className="absolute -bottom-20 -right-10 w-72 h-72 rounded-full bg-secondary/20 blur-3xl" />
+        <div className="container relative text-center max-w-3xl mx-auto">
+          {(isTag || isCategory) && (
+            <Link to="/blog" className="inline-block mb-4 text-sm text-white/70 hover:text-white">← Tous les articles</Link>
+          )}
+          <h1 className="text-white mb-4">{heading}</h1>
+          <p className="text-lg text-white/85 mb-8">
+            Récits d'aventures, conseils de voyage et trésors culturels du Sénégal.
+          </p>
+          <form onSubmit={handleSearch} className="flex max-w-md mx-auto">
+            <input
+              type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Rechercher un article…"
+              className="flex-grow px-5 py-3.5 rounded-l-full text-dark placeholder:text-gray-medium focus:outline-none"
+            />
+            <button type="submit" aria-label="Rechercher" className="bg-secondary text-dark px-6 rounded-r-full hover:bg-secondary-light transition-colors">
+              <FaSearch />
+            </button>
+          </form>
         </div>
       </section>
-      
-      {/* Blog Content */}
-      <section className="py-16 bg-light">
+
+      {/* Content */}
+      <section className="py-16">
         <div className="container">
-          <div className="flex flex-col lg:flex-row gap-8">
+          <div className="flex flex-col lg:flex-row gap-10">
             {/* Sidebar */}
-            <div className="lg:w-1/4">
-              <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-                <h3 className="text-xl font-bold mb-4 border-b border-gray-light pb-2">Catégories</h3>
-                <ul className="space-y-2">
+            <aside className="lg:w-1/4 space-y-8">
+              <div className="bg-white rounded-2xl shadow-sm p-6">
+                <h3 className="text-lg font-bold mb-4 pb-3 border-b border-gray-light">Catégories</h3>
+                <ul className="space-y-1.5">
                   <li>
-                    <button
-                      onClick={() => handleCategoryChange('')}
-                      className={`w-full text-left py-2 px-3 rounded-md hover:bg-light transition-colors flex justify-between items-center ${selectedCategory === '' ? 'bg-light text-primary font-medium' : ''}`}
-                    >
-                      <span>Toutes les catégories</span>
-                      <span className="text-sm bg-gray-light px-2 py-1 rounded-full">
-                        {posts.length}
-                      </span>
+                    <button onClick={() => setSelectedCategory('')}
+                      className={`w-full flex justify-between items-center py-2 px-3 rounded-lg text-sm transition-colors ${selectedCategory === '' ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-light'}`}>
+                      <span>Toutes</span>
+                      <span className="text-xs bg-gray-light px-2 py-0.5 rounded-full">{allPosts.length}</span>
                     </button>
                   </li>
-                  {categories.map(category => (
-                    <li key={category._id}>
-                      <button
-                        onClick={() => handleCategoryChange(category.slug)}
-                        className={`w-full text-left py-2 px-3 rounded-md hover:bg-light transition-colors flex justify-between items-center ${selectedCategory === category.slug ? 'bg-light text-primary font-medium' : ''}`}
-                      >
-                        <span>{category.name}</span>
-                        <span className="text-sm bg-gray-light px-2 py-1 rounded-full">
-                          {category.count}
-                        </span>
+                  {categories.map((c) => (
+                    <li key={c._id}>
+                      <button onClick={() => { setSelectedCategory(c.slug); setPage(1); }}
+                        className={`w-full flex justify-between items-center py-2 px-3 rounded-lg text-sm transition-colors ${selectedCategory === c.slug ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-light'}`}>
+                        <span>{c.name}</span>
+                        <span className="text-xs bg-gray-light px-2 py-0.5 rounded-full">{c.count}</span>
                       </button>
                     </li>
                   ))}
                 </ul>
               </div>
-              
-              <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-                <h3 className="text-xl font-bold mb-4 border-b border-gray-light pb-2">Articles récents</h3>
+
+              <div className="bg-white rounded-2xl shadow-sm p-6">
+                <h3 className="text-lg font-bold mb-4 pb-3 border-b border-gray-light">Articles récents</h3>
                 <ul className="space-y-4">
-                  {posts.slice(0, 4).map(post => (
-                    <li key={`recent-${post._id}`} className="flex gap-3">
-                      <Link to={`/post/${post.slug}`} className="shrink-0 w-20 h-20 overflow-hidden rounded">
-                        <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover" />
+                  {allPosts.slice(0, 4).map((post) => (
+                    <li key={`recent-${post._id}`} className="flex gap-3 group">
+                      <Link to={`/post/${post.slug}`} className="shrink-0 w-16 h-16 overflow-hidden rounded-lg">
+                        <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover transition-transform group-hover:scale-110" />
                       </Link>
-                      <div>
-                        <h4 className="font-medium line-clamp-2 text-sm">
-                          <Link to={`/post/${post.slug}`} className="hover:text-primary transition-colors">
-                            {post.title}
-                          </Link>
-                        </h4>
-                        <span className="text-xs text-gray-dark">
-                          {new Date(post.createdAt).toLocaleDateString('fr-FR')}
-                        </span>
-                      </div>
+                      <Link to={`/post/${post.slug}`} className="text-sm font-medium line-clamp-2 hover:text-primary transition-colors">
+                        {post.title}
+                      </Link>
                     </li>
                   ))}
                 </ul>
               </div>
-              
-              <div className="bg-primary text-white rounded-lg shadow-md p-6">
-                <h3 className="text-xl font-bold mb-4">Newsletter</h3>
-                <p className="mb-4">Restez informé de nos dernières publications</p>
-                <form className="space-y-3">
-                  <input
-                    type="email"
-                    placeholder="Votre email"
-                    className="w-full px-4 py-2 rounded-md text-dark"
-                  />
-                  <button 
-                    type="submit" 
-                    className="w-full bg-white text-primary py-2 rounded-md hover:bg-white/90 transition-colors"
-                  >
-                    S'abonner
-                  </button>
-                </form>
-              </div>
-            </div>
-            
-            {/* Main Content */}
+
+              <Newsletter variant="card" />
+            </aside>
+
+            {/* Main */}
             <div className="lg:w-3/4">
+              <div className="flex items-center justify-between mb-6">
+                <p className="text-sm text-gray-dark">
+                  {loading ? 'Chargement…' : `${filtered.length} article${filtered.length > 1 ? 's' : ''}`}
+                </p>
+                {(query || selectedCategory) && (
+                  <button onClick={resetFilters} className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
+                    <FaTimes /> Réinitialiser
+                  </button>
+                )}
+              </div>
+
               {loading ? (
-                <div className="text-center py-12">
-                  <FaSpinner className="animate-spin text-4xl text-primary mx-auto mb-4" />
-                  <p>Chargement des articles...</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7">
+                  {[...Array(6)].map((_, i) => (
+                    <div key={i} className="bg-white rounded-2xl overflow-hidden">
+                      <div className="h-56 skeleton" />
+                      <div className="p-6 space-y-3"><div className="h-4 skeleton w-2/3" /><div className="h-6 skeleton" /><div className="h-16 skeleton" /></div>
+                    </div>
+                  ))}
                 </div>
-              ) : posts.length > 0 ? (
+              ) : pagePosts.length > 0 ? (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-                    {posts.map(post => (
-                      <PostCard key={post._id} post={post} />
-                    ))}
-                  </div>
-                  
-                  {/* Pagination */}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`${selectedCategory}-${query}-${page}`}
+                      variants={stagger(0.07)} initial="hidden" animate="show"
+                      className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7"
+                    >
+                      {pagePosts.map((post) => <PostCard key={post._id} post={post} />)}
+                    </motion.div>
+                  </AnimatePresence>
+
                   {totalPages > 1 && (
-                    <div className="flex justify-center mt-12">
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                          disabled={currentPage === 1}
-                          className={`w-10 h-10 flex items-center justify-center rounded-full ${
-                            currentPage === 1
-                              ? 'bg-gray-light text-gray-dark cursor-not-allowed'
-                              : 'bg-white text-primary hover:bg-primary hover:text-white transition-colors'
-                          }`}
-                        >
-                          &lt;
+                    <div className="flex justify-center mt-12 gap-2">
+                      <button onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={page === 1}
+                        className="w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-sm text-primary disabled:opacity-40 hover:bg-primary hover:text-white transition-colors disabled:hover:bg-white disabled:hover:text-primary">‹</button>
+                      {Array.from({ length: totalPages }).map((_, i) => (
+                        <button key={i} onClick={() => setPage(i + 1)}
+                          className={`w-11 h-11 flex items-center justify-center rounded-full transition-colors ${page === i + 1 ? 'bg-gradient-primary text-white shadow-glow' : 'bg-white shadow-sm text-primary hover:bg-primary hover:text-white'}`}>
+                          {i + 1}
                         </button>
-                        
-                        {Array.from({ length: totalPages }).map((_, index) => (
-                          <button
-                            key={index}
-                            onClick={() => setCurrentPage(index + 1)}
-                            className={`w-10 h-10 flex items-center justify-center rounded-full ${
-                              currentPage === index + 1
-                                ? 'bg-primary text-white'
-                                : 'bg-white text-primary hover:bg-primary hover:text-white transition-colors'
-                            }`}
-                          >
-                            {index + 1}
-                          </button>
-                        ))}
-                        
-                        <button
-                          onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                          disabled={currentPage === totalPages}
-                          className={`w-10 h-10 flex items-center justify-center rounded-full ${
-                            currentPage === totalPages
-                              ? 'bg-gray-light text-gray-dark cursor-not-allowed'
-                              : 'bg-white text-primary hover:bg-primary hover:text-white transition-colors'
-                          }`}
-                        >
-                          &gt;
-                        </button>
-                      </div>
+                      ))}
+                      <button onClick={() => setPage((p) => Math.min(p + 1, totalPages))} disabled={page === totalPages}
+                        className="w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-sm text-primary disabled:opacity-40 hover:bg-primary hover:text-white transition-colors disabled:hover:bg-white disabled:hover:text-primary">›</button>
                     </div>
                   )}
                 </>
               ) : (
-                <div className="text-center py-12 bg-white rounded-lg shadow-md">
-                  <h2 className="text-2xl font-bold mb-4">Aucun article trouvé</h2>
-                  <p className="text-gray-dark mb-6">
-                    Aucun article ne correspond à vos critères de recherche.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setSearchTerm('');
-                      setSelectedCategory('');
-                    }}
-                    className="btn btn-primary"
-                  >
-                    Voir tous les articles
-                  </button>
+                <div className="text-center py-20 bg-white rounded-2xl shadow-sm">
+                  <div className="text-6xl mb-4">🔍</div>
+                  <h2 className="text-2xl font-bold mb-3">Aucun article trouvé</h2>
+                  <p className="text-gray-dark mb-6">Aucun article ne correspond à vos critères.</p>
+                  <button onClick={resetFilters} className="btn btn-primary">Voir tous les articles</button>
                 </div>
               )}
             </div>

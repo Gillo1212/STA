@@ -1,132 +1,110 @@
 // client/src/components/layout/Footer.jsx
 import { Link } from 'react-router-dom';
-import { FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn } from 'react-icons/fa';
+import { FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn, FaMapMarkerAlt, FaEnvelope, FaPhone } from 'react-icons/fa';
 import LogoWhite from '../../assets/images/logo-white.png';
+import Newsletter from '../ui/Newsletter';
 
-const Footer = () => {
-  return (
-    <footer className="bg-dark text-gray-light">
-      <div className="container py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div>
-            <Link to="/" className="inline-block mb-6">
-              <img src={LogoWhite} alt="SeneTech Adventures" className="h-12" />
-            </Link>
-            <p className="mb-6">
-              La première plateforme numérique de tourisme collaboratif au Sénégal qui connecte directement les voyageurs aux communautés locales.
-            </p>
-            <div className="flex space-x-4">
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-white hover:bg-primary transition-colors">
-                <FaFacebookF />
+const socials = [
+  { icon: FaFacebookF, href: 'https://facebook.com', label: 'Facebook' },
+  { icon: FaTwitter, href: 'https://twitter.com', label: 'Twitter' },
+  { icon: FaInstagram, href: 'https://instagram.com', label: 'Instagram' },
+  { icon: FaLinkedinIn, href: 'https://linkedin.com', label: 'LinkedIn' },
+];
+
+const quickLinks = [
+  { to: '/', label: 'Accueil' },
+  { to: '/experiences', label: 'Expériences' },
+  { to: '/circuits', label: 'Circuits' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/about', label: 'À propos' },
+  { to: '/contact', label: 'Contact' },
+];
+
+const infoLinks = [
+  { to: '/legal', label: 'Mentions légales' },
+  { to: '/privacy-policy', label: 'Confidentialité' },
+  { to: '/terms', label: "Conditions d'utilisation" },
+  { to: '/cookies', label: 'Cookies' },
+];
+
+const Footer = () => (
+  <footer className="relative bg-dark text-gray-light overflow-hidden">
+    <div className="absolute inset-0 bg-noise opacity-50 pointer-events-none" />
+    <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
+
+    <div className="container relative py-16">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        {/* Brand */}
+        <div className="lg:col-span-1">
+          <Link to="/" className="inline-block mb-5">
+            <img src={LogoWhite} alt="SeneTech Adventures" className="h-12" />
+          </Link>
+          <p className="text-sm text-gray-light/70 mb-6 leading-relaxed">
+            La première plateforme numérique de tourisme collaboratif au Sénégal qui connecte
+            directement les voyageurs aux communautés locales.
+          </p>
+          <div className="flex gap-3">
+            {socials.map(({ icon: Icon, href, label }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
+                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white
+                           hover:bg-primary hover:-translate-y-1 transition-all duration-300">
+                <Icon />
               </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-white hover:bg-primary transition-colors">
-                <FaTwitter />
-              </a>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-white hover:bg-primary transition-colors">
-                <FaInstagram />
-              </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-white hover:bg-primary transition-colors">
-                <FaLinkedinIn />
-              </a>
-            </div>
-          </div>
-          
-          <div>
-            <h3 className="text-xl font-bold text-white mb-6">Liens rapides</h3>
-            <ul className="space-y-3">
-              <li>
-                <Link to="/" className="hover:text-white hover:pl-1 transition-all">
-                  Accueil
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog" className="hover:text-white hover:pl-1 transition-all">
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link to="/categories" className="hover:text-white hover:pl-1 transition-all">
-                  Catégories
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="hover:text-white hover:pl-1 transition-all">
-                  À propos
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="hover:text-white hover:pl-1 transition-all">
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3 className="text-xl font-bold text-white mb-6">Informations</h3>
-            <ul className="space-y-3">
-              <li>
-                <Link to="/legal" className="hover:text-white hover:pl-1 transition-all">
-                  Mentions légales
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy-policy" className="hover:text-white hover:pl-1 transition-all">
-                  Politique de confidentialité
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className="hover:text-white hover:pl-1 transition-all">
-                  Conditions d'utilisation
-                </Link>
-              </li>
-              <li>
-                <Link to="/cookies" className="hover:text-white hover:pl-1 transition-all">
-                  Politique de cookies
-                </Link>
-              </li>
-              <li>
-                <Link to="/sitemap" className="hover:text-white hover:pl-1 transition-all">
-                  Plan du site
-                </Link>
-              </li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3 className="text-xl font-bold text-white mb-6">Newsletter</h3>
-            <p className="mb-4">
-              Inscrivez-vous pour recevoir nos dernières actualités et offres spéciales.
-            </p>
-            <form className="mb-4">
-              <div className="flex">
-                <input
-                  type="email"
-                  placeholder="Votre email"
-                  className="flex-grow px-4 py-2 rounded-l-full focus:outline-none text-dark"
-                />
-                <button 
-                  type="submit" 
-                  className="bg-primary text-white px-4 py-2 rounded-r-full hover:bg-primary/90 transition-colors"
-                >
-                  S'inscrire
-                </button>
-              </div>
-            </form>
-            <p className="text-sm">
-              En vous inscrivant, vous acceptez notre <Link to="/privacy-policy" className="text-white hover:underline">politique de confidentialité</Link>.
-            </p>
+            ))}
           </div>
         </div>
-      </div>
-      
-      <div className="border-t border-gray-dark/30 py-6">
-        <div className="container text-center">
-          <p>&copy; {new Date().getFullYear()} SeneTech Adventures. Tous droits réservés.</p>
+
+        {/* Quick links */}
+        <div>
+          <h3 className="text-base font-bold text-white mb-5 uppercase tracking-wider">Navigation</h3>
+          <ul className="space-y-3 text-sm">
+            {quickLinks.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="text-gray-light/70 hover:text-secondary hover:pl-1.5 transition-all duration-300 inline-block">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Info + contact */}
+        <div>
+          <h3 className="text-base font-bold text-white mb-5 uppercase tracking-wider">Informations</h3>
+          <ul className="space-y-3 text-sm mb-6">
+            {infoLinks.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="text-gray-light/70 hover:text-secondary hover:pl-1.5 transition-all duration-300 inline-block">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="space-y-2.5 text-sm text-gray-light/70">
+            <li className="flex items-center gap-2"><FaMapMarkerAlt className="text-secondary" /> Dakar, Sénégal</li>
+            <li className="flex items-center gap-2"><FaEnvelope className="text-secondary" /> contact@sta.com</li>
+            <li className="flex items-center gap-2"><FaPhone className="text-secondary" /> +221 77 123 45 67</li>
+          </ul>
+        </div>
+
+        {/* Newsletter */}
+        <div>
+          <h3 className="text-base font-bold text-white mb-5 uppercase tracking-wider">Newsletter</h3>
+          <p className="text-sm text-gray-light/70 mb-4">
+            Inscrivez-vous pour recevoir nos dernières actualités et offres.
+          </p>
+          <Newsletter variant="inline" />
         </div>
       </div>
-    </footer>
-  );
-};
+    </div>
+
+    <div className="relative border-t border-white/10">
+      <div className="container py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-light/60">
+        <p>&copy; {new Date().getFullYear()} SeneTech Adventures. Tous droits réservés.</p>
+        <p>Conçu avec <span className="text-culture">♥</span> au Sénégal</p>
+      </div>
+    </div>
+  </footer>
+);
 
 export default Footer;

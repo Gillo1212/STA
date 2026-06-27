@@ -1,122 +1,74 @@
-import React, { useState } from 'react';
+// client/src/pages/auth/LoginPage.jsx
+// Page de connexion - montée hors du Layout (pas de header/footer global).
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { motion } from 'framer-motion';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
+import AuthLayout from '../../components/auth/AuthLayout';
+
+const AUTH_IMG = '/images/auth-login.jpg';
 
 const LoginPage = () => {
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
+  const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
-  };
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simuler une authentification
+    // À brancher : POST /api/auth/login (JWT + rôle).
     setTimeout(() => {
       setIsLoading(false);
-      // Rediriger ou afficher un message
-      console.log('Login attempt with:', formData);
-    }, 1500);
+      toast.success('Connexion réussie ! (démo)');
+    }, 1200);
   };
 
   return (
-    <section className="py-16 bg-light min-h-screen flex items-center">
-      <div className="container">
-        <div className="max-w-md mx-auto bg-white rounded-lg shadow-md overflow-hidden">
-          <div className="bg-primary text-white p-6 text-center">
-            <h1 className="text-2xl font-bold">Connexion</h1>
-            <p className="text-white/80 mt-2">Accédez à votre compte SeneTech Adventures</p>
-          </div>
-          
-          <div className="p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Adresse email
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
-                    <FaEnvelope />
-                  </span>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="w-full pl-10 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    placeholder="votre@email.com"
-                    required
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Mot de passe
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
-                    <FaLock />
-                  </span>
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    className="w-full pl-10 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    placeholder="Votre mot de passe"
-                    required
-                  />
-                  <button 
-                    type="button"
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500"
-                    onClick={togglePasswordVisibility}
-                  >
-                    {showPassword ? <FaEyeSlash /> : <FaEye />}
-                  </button>
-                </div>
-                <div className="mt-2 flex justify-end">
-                  <a href="#" className="text-sm text-primary hover:underline">
-                    Mot de passe oublié ?
-                  </a>
-                </div>
-              </div>
-              
-              <button
-                type="submit"
-                className={`btn btn-primary w-full ${isLoading ? 'opacity-75 cursor-not-allowed' : ''}`}
-                disabled={isLoading}
-              >
-                {isLoading ? 'Connexion en cours...' : 'Se connecter'}
-              </button>
-            </form>
-            
-            <div className="mt-6 text-center">
-              <p className="text-gray-600">
-                Vous n'avez pas de compte ?{' '}
-                <Link to="/register" className="text-primary font-medium hover:underline">
-                  S'inscrire
-                </Link>
-              </p>
-            </div>
+    <AuthLayout
+      image={AUTH_IMG}
+      heading={<>Bon retour<br />parmi nous</>}
+      tagline="Retrouvez vos expériences réservées, vos échanges avec les guides et la communauté SeneTech Adventures."
+    >
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">Connexion</h1>
+        <p className="text-gray-dark">Accédez à votre compte SeneTech Adventures.</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label className="block text-sm font-medium mb-1.5">Adresse email</label>
+          <div className="relative">
+            <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-medium" />
+            <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder="votre@email.com" className="input input-icon" />
           </div>
         </div>
-      </div>
-    </section>
+
+        <div>
+          <label className="block text-sm font-medium mb-1.5">Mot de passe</label>
+          <div className="relative">
+            <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-medium" />
+            <input type={showPassword ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange} required placeholder="Votre mot de passe" className="input input-icon pr-11" />
+            <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-medium hover:text-primary">
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </button>
+          </div>
+          <div className="mt-2 text-right">
+            <Link to="/forgot-password" className="text-sm text-primary hover:underline">Mot de passe oublié ?</Link>
+          </div>
+        </div>
+
+        <motion.button whileTap={{ scale: 0.98 }} type="submit" disabled={isLoading} className="btn btn-primary w-full">
+          {isLoading ? 'Connexion en cours…' : 'Se connecter'}
+        </motion.button>
+      </form>
+
+      <p className="mt-6 text-center text-gray-dark">
+        Pas encore de compte ? <Link to="/register" className="text-primary font-medium hover:underline">Créer un compte</Link>
+      </p>
+    </AuthLayout>
   );
 };
 

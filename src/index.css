@@ -1,87 +1,200 @@
 /* client/src/index.css */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500&family=Poppins:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------ */
+/*  Base                                                               */
+/* ------------------------------------------------------------------ */
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  
+
   body {
     @apply font-sans text-dark bg-light;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading font-bold;
+    @apply font-heading font-bold tracking-tightest text-dark;
+    text-wrap: balance;
   }
-  
-  h1 {
-    @apply text-4xl md:text-5xl;
+
+  h1 { @apply text-4xl md:text-5xl lg:text-6xl leading-[1.05]; }
+  h2 { @apply text-3xl md:text-4xl leading-tight; }
+  h3 { @apply text-2xl md:text-3xl; }
+  h4 { @apply text-xl md:text-2xl; }
+  h5 { @apply text-lg md:text-xl; }
+  h6 { @apply text-base md:text-lg; }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    @apply bg-primary text-white;
   }
-  
-  h2 {
-    @apply text-3xl md:text-4xl;
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-track { @apply bg-light; }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-medium/60 rounded-full border-2 border-light;
   }
-  
-  h3 {
-    @apply text-2xl md:text-3xl;
-  }
-  
-  h4 {
-    @apply text-xl md:text-2xl;
-  }
-  
-  h5 {
-    @apply text-lg md:text-xl;
-  }
-  
-  h6 {
-    @apply text-base md:text-lg;
+  ::-webkit-scrollbar-thumb:hover { @apply bg-primary/70; }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary/60 ring-offset-2 ring-offset-light rounded-md;
   }
 }
 
+/* ------------------------------------------------------------------ */
+/*  Components                                                         */
+/* ------------------------------------------------------------------ */
 @layer components {
   .container {
-    @apply px-4 mx-auto max-w-7xl;
+    @apply px-5 sm:px-6 lg:px-8 mx-auto max-w-7xl;
   }
-  
+
+  /* --- Buttons --- */
   .btn {
-    @apply inline-flex items-center justify-center px-6 py-3 text-sm font-medium transition-all duration-300 rounded-full;
+    @apply relative inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-semibold
+           tracking-wide rounded-full transition-all duration-300 ease-spring
+           focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2
+           disabled:opacity-60 disabled:pointer-events-none select-none;
   }
-  
+
   .btn-primary {
-    @apply text-white bg-primary hover:bg-primary/90 hover:-translate-y-1 shadow-md;
+    @apply text-white bg-gradient-primary bg-[length:200%_200%] shadow-glow
+           hover:bg-[position:100%_50%] hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0;
   }
-  
+
+  .btn-secondary {
+    @apply text-dark bg-gradient-gold shadow-glow-gold
+           hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0;
+  }
+
   .btn-outline {
-    @apply border-2 border-primary text-primary hover:bg-primary hover:text-white hover:-translate-y-1;
+    @apply border-2 border-primary text-primary bg-transparent
+           hover:bg-primary hover:text-white hover:-translate-y-0.5 active:translate-y-0;
   }
-  
+
+  .btn-ghost {
+    @apply text-primary hover:bg-primary/10;
+  }
+
   .btn-light {
-    @apply bg-white text-primary border-2 border-white hover:bg-transparent hover:text-white hover:-translate-y-1;
+    @apply bg-white text-primary shadow-md hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0;
   }
-  
-  .btn-sm {
-    @apply px-4 py-2 text-xs;
+
+  .btn-sm { @apply px-5 py-2 text-xs; }
+  .btn-lg { @apply px-9 py-4 text-base; }
+
+  /* --- Cards --- */
+  .card {
+    @apply relative overflow-hidden bg-white rounded-2xl shadow-md
+           transition-all duration-500 ease-spring
+           hover:-translate-y-2 hover:shadow-xl;
   }
-  
+
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl border border-white/40;
+  }
+
+  .glass-dark {
+    @apply bg-dark/40 backdrop-blur-md border border-white/10;
+  }
+
+  /* --- Category badges --- */
+  .badge {
+    @apply inline-flex items-center gap-1 px-3 py-1 text-2xs font-semibold uppercase
+           tracking-wider rounded-full backdrop-blur-sm;
+  }
+  .badge-culture     { @apply bg-culture text-white shadow-[0_4px_14px_-4px_rgba(255,107,107,0.7)]; }
+  .badge-nature      { @apply bg-nature text-white shadow-[0_4px_14px_-4px_rgba(127,176,105,0.7)]; }
+  .badge-gastronomie { @apply bg-gastronomie text-white shadow-[0_4px_14px_-4px_rgba(255,170,85,0.7)]; }
+  .badge-artisanat   { @apply bg-artisanat text-white shadow-[0_4px_14px_-4px_rgba(107,92,165,0.7)]; }
+
+  /* --- Section title --- */
   .section-title {
     @apply relative mb-12 text-center;
   }
-  
-  .section-title h2 {
-    @apply inline-block mb-2;
+  .section-title .eyebrow {
+    @apply inline-block mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent;
   }
-  
+  .section-title h2 {
+    @apply inline-block mb-3;
+  }
   .section-title::after {
     content: '';
-    @apply block w-20 h-1 mx-auto mt-2 bg-secondary;
+    @apply block w-16 h-[3px] mx-auto mt-1 rounded-full bg-gradient-gold;
   }
-  
-  .card {
-    @apply overflow-hidden bg-white rounded-lg shadow-md transition-transform duration-300 hover:-translate-y-2;
+
+  /* --- Inputs --- */
+  .input {
+    @apply w-full px-4 py-3 bg-white border border-gray-light rounded-xl text-dark
+           placeholder:text-gray-medium transition-all duration-200
+           focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10;
   }
+  .input-icon { @apply pl-11; }
+
+  /* --- Misc --- */
+  .link-underline {
+    @apply relative inline-flex items-center font-medium text-primary
+           after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-full
+           after:origin-right after:scale-x-0 after:bg-primary after:transition-transform after:duration-300
+           hover:after:origin-left hover:after:scale-x-100;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Utilities                                                          */
+/* ------------------------------------------------------------------ */
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary via-accent to-secondary-dark bg-clip-text text-transparent;
+  }
+  .text-gradient-gold {
+    @apply bg-gradient-gold bg-clip-text text-transparent;
+  }
+
+  .text-shadow-lg {
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    @apply relative overflow-hidden bg-gray-light/80 rounded-lg;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-marquee;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    animation: shimmer 1.6s infinite;
+  }
+  @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Rich article content (PostDetail) */
+  .prose-article {
+    @apply text-dark/85 leading-relaxed text-lg;
+  }
+  .prose-article h2 {
+    @apply text-2xl md:text-3xl font-heading font-bold mt-10 mb-4 text-dark;
+  }
+  .prose-article h3 {
+    @apply text-xl md:text-2xl font-heading font-bold mt-8 mb-3 text-primary;
+  }
+  .prose-article p { @apply mb-5; }
+  .prose-article ul { @apply mb-5 space-y-2 pl-5 list-disc marker:text-secondary-dark; }
+  .prose-article ol { @apply mb-5 space-y-2 pl-5 list-decimal marker:text-secondary-dark; }
+  .prose-article a { @apply text-primary underline underline-offset-2 hover:text-accent; }
+  .prose-article blockquote {
+    @apply border-l-4 border-secondary pl-5 italic text-dark/70 my-6;
+  }
+  .prose-article img { @apply rounded-xl my-6; }
 }
